@@ -49,7 +49,7 @@ jobs:
           test -f "$script"
       - name: Uninstall as the README describes
         run: |
-          shortcut="$(command -v ch)"
+          link="$(command -v ch)"
           (
             launcher=$(command -v cat-herdr) || exit 1
             case "$launcher" in /*) ;; *) exit 1 ;; esac
@@ -60,6 +60,6 @@ jobs:
             fi
           )
           brew uninstall cat-herdr
-          test ! -e "$shortcut" && test ! -L "$shortcut"
+          test ! -e "$link" && test ! -L "$link"
           hash -r
           ! command -v cat-herdr

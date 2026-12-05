@@ -8,7 +8,7 @@ dashboard for Claude Code and Codex sessions in tmux, with Homebrew.**
 
 ## Install
 
-```
+```sh
 brew install aw-pr/cat-herdr/cat-herdr
 ```
 
@@ -18,7 +18,7 @@ README, which also covers the optional `ch` shortcut.
 
 ## Update or remove
 
-```
+```sh
 brew upgrade cat-herdr
 brew uninstall cat-herdr
 ```
