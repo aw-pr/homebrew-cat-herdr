@@ -1,0 +1,65 @@
+name: Install test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-latest
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_ENV_HINTS: "1"
+      FORMULA: aw-pr/cat-herdr/cat-herdr
+    steps:
+      - name: Install with the two lines from the Cat Herdr README
+        run: |
+          brew install aw-pr/cat-herdr/cat-herdr &&
+          cat-herdr install-shortcut --existing "$(command -v ch || true)"
+      - name: Check Homebrew read this commit of the tap
+        run: |
+          brew --version
+          tapped="$(git -C "$(brew --repository aw-pr/cat-herdr)" rev-parse HEAD)"
+          echo "tap revision $tapped"
+          test "$tapped" = "$GITHUB_SHA"
+          shasum -a 256 "$(brew --cache "$FORMULA")"
+      - name: Lint and audit the formula
+        run: |
+          brew style aw-pr/cat-herdr
+          brew audit --strict --formula "$FORMULA"
+      - name: Run the installed command and its shortcut
+        run: |
+          version="$(brew info --json=v2 "$FORMULA" | jq -r '.formulae[0].versions.stable')"
+          test "$(cat-herdr --version)" = "cat-herdr $version"
+          test "$(ch --version)" = "cat-herdr $version"
+          test "$(readlink "$(command -v ch)")" = "$(command -v cat-herdr)"
+          cat-herdr | cat
+          cat-herdr config --check
+      - name: Run the formula's own test
+        run: brew test "$FORMULA"
+      - name: Find the manual and the status line script
+        run: |
+          man -w cat-herdr
+          script="$("$(brew --prefix cat-herdr)/libexec/bin/python" -c 'from importlib.resources import files; print(files("cat_herdr") / "claude-statusline.sh")')"
+          echo "$script"
+          test -f "$script"
+      - name: Uninstall as the README describes
+        run: |
+          shortcut="$(command -v ch)"
+          (
+            launcher=$(command -v cat-herdr) || exit 1
+            case "$launcher" in /*) ;; *) exit 1 ;; esac
+            [ -f "$launcher" ] && [ -x "$launcher" ] || exit 1
+            shortcut="${launcher%/*}/ch"
+            if [ -L "$shortcut" ] && [ "$(readlink "$shortcut")" = "$launcher" ]; then
+              rm "$shortcut"
+            fi
+          )
+          brew uninstall cat-herdr
+          test ! -e "$shortcut" && test ! -L "$shortcut"
+          hash -r
+          ! command -v cat-herdr
