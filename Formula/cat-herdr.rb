@@ -3,8 +3,8 @@ class CatHerdr < Formula
 
   desc "Terminal dashboard for Claude Code and Codex agents in tmux"
   homepage "https://github.com/aw-pr/cat-herdr"
-  url "https://github.com/aw-pr/cat-herdr/releases/download/v0.2.0/cat_herdr-0.2.0.tar.gz"
-  sha256 "06cce2a8312df2d30bbc92aedcfd52ad388b651f548c352c21a7180efaba498a"
+  url "https://github.com/aw-pr/cat-herdr/releases/download/v0.3.0/cat_herdr-0.3.0.tar.gz"
+  sha256 "89c1c74fef7cdeac5296a584485f9329b7e57c41db9fa7ae9b561b85d48b0ec1"
   license "MIT"
 
   depends_on "python@3.12"
